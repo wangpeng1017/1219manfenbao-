@@ -1,0 +1,45 @@
+<view class="page">
+  <block wx:if="{{!enabled}}">
+    <view class="hero blue">
+      <view class="hero-sub">知练集 · 章节练习</view>
+      <view class="hero-title">章节闯关即将开放</view>
+      <view class="hero-sub">当前版本提供本校同步学习资料查询与下载服务</view>
+    </view>
+    <view class="card">
+      <view class="title">先去资料库看看本校真题吧</view>
+      <view class="muted">涵盖小学、初中、高中各科目期中期末试卷与听力音频</view>
+      <button class="btn" bindtap="goLibrary">前往资料库</button>
+    </view>
+  </block>
+
+  <block wx:else>
+    <view class="hero blue">
+      <view class="hero-sub">章节达标闯关 · 即时判对错</view>
+      <view class="hero-title">把每个知识点练扎实</view>
+      <view class="hero-sub">小节正确率达标即可点亮金色通关徽章，支持随时重做</view>
+    </view>
+
+    <view class="sec-head">
+      <view class="sec-title">本校章节练习册</view>
+      <view class="muted">{{school ? school.name : '请先在首页选学校'}}</view>
+    </view>
+
+    <view class="mat-card" wx:for="{{items}}" wx:key="id">
+      <view class="fmt-box fmt-pra">闯关</view>
+      <view class="grow">
+        <view>{{item.title}}</view>
+        <view class="muted">
+          <text class="tag pra">{{item.subjectLabel}}</text>
+          <text>{{item.gradeLabel}} · </text>
+          <text class="price">{{item.owned ? '已拥有' : (item.price ? item.price + ' 钻' : '免费')}}</text>
+        </view>
+      </view>
+      <view class="mini" data-id="{{item.id}}" bindtap="openPractice">去闯关</view>
+    </view>
+
+    <view class="card" wx:if="{{!loading && !items.length}}">
+      <view class="empty">当前学校暂未上架在线练习</view>
+      <button class="btn blue" bindtap="goLibrary">去资料库看试卷</button>
+    </view>
+  </block>
+</view>

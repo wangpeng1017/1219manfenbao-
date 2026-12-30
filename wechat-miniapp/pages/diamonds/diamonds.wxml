@@ -2,9 +2,10 @@
   <navigator url="/pages/register/register"><button class="btn">注册后查看钻石</button></navigator>
 </view>
 <view class="page" wx:elif="{{account}}">
-  <view class="card">
-    <view class="muted">钻石余额</view>
-    <view class="title price">{{account.balance}} 钻</view>
+  <view class="hero gold">
+    <view class="hero-sub">当前可用余额</view>
+    <view class="hero-title">{{account.balance}} 钻</view>
+    <view class="hero-sub">优先扣除即将过期的赠送钻</view>
   </view>
   <view class="card warn" wx:if="{{account.expiring}}">
     {{account.expiring.amount}} 赠送钻将于 {{account.expireText}} 起过期
@@ -12,20 +13,21 @@
 
   <view class="card" wx:if="{{purchaseEnabled}}">
     <view class="title">购买钻石</view>
-    <view class="row card" wx:for="{{account.packages}}" wx:key="id">
-      <view class="grow">{{item.name}}<view class="muted">{{item.diamonds}} 钻</view></view>
+    <view class="mat-card" wx:for="{{account.packages}}" wx:key="id">
+      <view class="fmt-box" style="background:#FFF7D6;color:#B45309;border:3rpx solid #FDE047;">钻</view>
+      <view class="grow">{{item.name}}<view class="muted">{{item.diamonds}} 钻（永久有效）</view></view>
       <view class="mini" data-id="{{item.id}}" bindtap="buy">¥{{item.yuan}}</view>
     </view>
     <view class="muted">购买的钻石永久有效；赠送的钻石 30 天内有效，使用时优先扣除。</view>
   </view>
   <navigator class="card row" url="/pages/invite/invite" wx:else>
-    <view>邀请家长得钻<view class="muted">赠送的钻石 30 天内有效</view></view><view>›</view>
+    <view>邀请家长得钻<view class="muted">赠送的钻石 30 天内有效</view></view><view class="link">去邀请 ›</view>
   </navigator>
 
   <view class="card">
     <view class="title">钻石明细</view>
-    <view class="row card" wx:for="{{account.txns}}" wx:key="id">
-      <view class="grow">{{item.label}}<view class="muted">{{item.note}} · {{item.time}}</view></view>
+    <view class="row" style="padding: 16rpx 0; border-top: 2rpx solid #F0F0F0;" wx:for="{{account.txns}}" wx:key="id">
+      <view class="grow"><view>{{item.label}}</view><view class="muted">{{item.note}} · {{item.time}}</view></view>
       <view class="price">{{item.delta > 0 ? '+' : ''}}{{item.delta}}</view>
     </view>
   </view>

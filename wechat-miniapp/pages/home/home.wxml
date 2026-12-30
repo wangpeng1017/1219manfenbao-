@@ -1,51 +1,91 @@
 <view class="page" wx:if="{{meta}}">
   <view class="card warn" wx:if="{{user.expiring}}">
-    有 {{user.expiring.amount}} 赠送钻即将过期，尽快使用
+    有 {{user.expiring.amount}} 赠送钻即将过期，记得及时使用
   </view>
 
   <view class="card" wx:if="{{pickingSchool}}">
-    <view class="title">选择学校</view>
-    <input class="input" placeholder="搜索学校名称" bindinput="searchSchool" />
-    <view class="card" wx:for="{{meta.schools}}" wx:key="id" data-index="{{index}}" bindtap="pickSchool">{{item.name}}</view>
+    <view class="title">选择孩子的学校</view>
+    <view class="muted">选定后，首页与资料库自动匹配本校真题与同步资料</view>
+    <input class="input" placeholder="输入学校名称搜索" bindinput="searchSchool" />
+    <view class="mat-card" wx:for="{{meta.schools}}" wx:key="id" data-index="{{index}}" bindtap="pickSchool">
+      <view class="fmt-box fmt-doc">学校</view>
+      <view class="grow">{{item.name}}</view>
+      <view class="link">选择 ›</view>
+    </view>
     <view class="empty" wx:if="{{!meta.schools.length}}">没有找到学校</view>
-    <navigator class="mini ghost" url="/pages/materials/materials?lead=1">我的学校不在列表里</navigator>
-    <view class="mini ghost" wx:if="{{school}}" bindtap="cancelPick">取消</view>
+    <button class="btn ghost" bindtap="openLead">我的学校不在列表里</button>
+    <button class="btn ghost" wx:if="{{school}}" bindtap="cancelPick">取消</button>
   </view>
 
   <block wx:else>
-    <view class="card row">
-      <view class="grow">{{school.name}}</view>
-      <view class="mini ghost" bindtap="changeSchool">切换</view>
+    <view class="status-bar">
+      <view class="school-pill" bindtap="changeSchool">{{school.name}} ▾</view>
+      <view class="gem-pill" bindtap="openDiamonds">{{user ? user.balance + ' 钻' : '送 20 钻'}}</view>
     </view>
 
-    <view class="card">
-      <view class="title">按知识点找资料</view>
-      <input class="input" placeholder="输入知识点，如：一元二次方程" value="{{keyword}}" bindinput="inputKeyword" />
-      <view class="tabs">
-        <view class="mini ghost" wx:for="{{matched}}" wx:key="id" data-id="{{item.id}}" data-name="{{item.name}}" bindtap="openKnowledge">{{item.name}}</view>
-      </view>
-      <view class="muted" wx:if="{{keyword && !matched.length}}">没有匹配的知识点</view>
+    <view class="hero">
+      <view class="hero-sub">{{school.name}} · 本学期同步教研</view>
+      <view class="hero-title">每天练一节，考试更有底</view>
+      <view class="hero-sub">{{user ? '当前可用 ' + user.balance + ' 钻 · ' + user.gradeLabel : '新家长注册即送 20 钻，免费领本校真题'}}</view>
+      <input class="input" placeholder="搜知识点，如：一元二次方程" value="{{keyword}}" bindinput="inputKeyword" />
     </view>
 
-    <view class="card">
-      <view class="title">考试资料包</view>
-      <view class="muted">学段</view>
-      <view class="tabs">
-        <view class="tab {{stage === item.value ? 'on' : ''}}" wx:for="{{meta.stages}}" wx:key="value" data-field="stage" data-value="{{item.value}}" bindtap="pick">{{item.label}}</view>
+    <view class="quick-grid">
+      <view class="quick-tile" data-kind="mid" bindtap="quickExam">
+        <view class="quick-badge qb-blue">期中</view>
+        <view>期中冲刺</view>
       </view>
-      <view class="muted">科目（不选为全科）</view>
-      <view class="tabs">
-        <view class="tab {{subject === item.value ? 'on' : ''}}" wx:for="{{meta.subjects}}" wx:key="value" data-field="subject" data-value="{{item.value}}" bindtap="pick">{{item.label}}</view>
+      <view class="quick-tile" data-kind="final" bindtap="quickExam">
+        <view class="quick-badge qb-gold">期末</view>
+        <view>期末真题</view>
       </view>
-      <view class="muted">学期</view>
-      <view class="tabs">
-        <view class="tab {{semesterId === item.id ? 'on' : ''}}" wx:for="{{meta.semesters}}" wx:key="id" data-field="semesterId" data-value="{{item.id}}" bindtap="pick">{{item.name}}</view>
+      <view class="quick-tile" wx:if="{{practiceEnabled}}" bindtap="goPracticeTab">
+        <view class="quick-badge qb-green">闯关</view>
+        <view>章节练习</view>
       </view>
-      <view class="muted">考试类型</view>
-      <view class="tabs">
-        <view class="tab {{examTypeId === item.id ? 'on' : ''}}" wx:for="{{meta.examTypes}}" wx:key="id" data-field="examTypeId" data-value="{{item.id}}" bindtap="pick">{{item.name}}</view>
+      <view class="quick-tile" wx:else bindtap="goLibrary">
+        <view class="quick-badge qb-green">全科</view>
+        <view>资料库</view>
       </view>
-      <button class="btn" bindtap="searchPack">查看资料包</button>
+      <view class="quick-tile" wx:if="{{courseEnabled}}" bindtap="goCourse">
+        <view class="quick-badge qb-purple">录播</view>
+        <view>精品课程</view>
+      </view>
+      <view class="quick-tile" wx:else bindtap="openDiamonds">
+        <view class="quick-badge qb-purple">领钻</view>
+        <view>我的钻石</view>
+      </view>
+    </view>
+
+    <view class="sec-head">
+      <view class="sec-title">{{keyword ? '匹配的知识点' : '热门知识点'}}</view>
+      <view class="link" bindtap="goLibrary">全部资料 ›</view>
+    </view>
+    <view class="tabs">
+      <view class="tab" wx:for="{{keyword ? matched : hotKps}}" wx:key="id" data-id="{{item.id}}" data-name="{{item.name}}" bindtap="openKnowledge"># {{item.name}}</view>
+    </view>
+    <view class="muted" wx:if="{{keyword && !matched.length}}">没有匹配的知识点</view>
+
+    <view class="sec-head">
+      <view class="sec-title">本校精选资料</view>
+      <view class="link" bindtap="goLibrary">按条件筛选 ›</view>
+    </view>
+    <view class="mat-card" wx:for="{{featured}}" wx:key="id">
+      <view class="fmt-box {{item.fmtCls}}">{{item.fmtText}}</view>
+      <view class="grow">
+        <view>{{item.title}}</view>
+        <view class="muted">
+          <text class="tag {{item.isPractice ? 'pra' : ''}}">{{item.subjectLabel}}</text>
+          <text>{{item.gradeLabel}} · </text>
+          <text class="price">{{item.owned ? '已拥有' : (item.price ? item.price + ' 钻' : '免费')}}</text>
+        </view>
+      </view>
+      <view class="mini ghost" wx:if="{{!item.owned && !item.inCart}}" data-id="{{item.id}}" bindtap="addCartFeatured">加购</view>
+      <view class="mini {{item.isPractice ? '' : 'blue'}}" data-id="{{item.id}}" bindtap="downloadFeatured">{{item.isPractice ? '闯关' : (item.owned ? '打开' : '领取')}}</view>
+    </view>
+    <view class="card" wx:if="{{!featured.length}}">
+      <view class="empty">本校暂时还没有上架资料</view>
+      <button class="btn blue" bindtap="openLead">登记学校资料需求</button>
     </view>
   </block>
 </view>

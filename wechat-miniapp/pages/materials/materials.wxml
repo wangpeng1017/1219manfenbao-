@@ -1,21 +1,47 @@
 <view class="page" wx:if="{{!loading}}">
+  <view class="card" wx:if="{{!lead && meta}}">
+    <view class="row" wx:if="{{filterTitle}}">
+      <view class="title">当前筛选：{{filterTitle}}</view>
+      <view class="link" bindtap="clearFilter">重置全部</view>
+    </view>
+    <block wx:else>
+      <view class="muted">学段</view>
+      <view class="tabs">
+        <view class="tab {{stage === item.value ? 'on' : ''}}" wx:for="{{meta.stages}}" wx:key="value" data-field="stage" data-value="{{item.value}}" bindtap="pickFilter">{{item.label}}</view>
+      </view>
+      <view class="muted">科目</view>
+      <view class="tabs">
+        <view class="tab {{subject === item.value ? 'on' : ''}}" wx:for="{{meta.subjects}}" wx:key="value" data-field="subject" data-value="{{item.value}}" bindtap="pickFilter">{{item.label}}</view>
+      </view>
+      <view class="muted">考试类型</view>
+      <view class="tabs">
+        <view class="tab {{examTypeId === item.id ? 'on' : ''}}" wx:for="{{meta.examTypes}}" wx:key="id" data-field="examTypeId" data-value="{{item.id}}" bindtap="pickFilter">{{item.name}}</view>
+      </view>
+    </block>
+  </view>
+
   <block wx:if="{{all.length}}">
     <view class="tabs">
       <view class="tab {{levelId === item.id ? 'on' : ''}}" wx:for="{{levels}}" wx:key="id" data-id="{{item.id}}" bindtap="pickLevel">{{item.name}}</view>
     </view>
 
     <view class="card" wx:for="{{groups}}" wx:key="subject" wx:for-item="group" wx:for-index="groupIndex">
-      <view class="row">
-        <view class="title">{{group.label}}</view>
-        <view class="mini ghost" data-index="{{groupIndex}}" bindtap="downloadSubject">本科全部下载</view>
+      <view class="row" style="margin-bottom: 14rpx;">
+        <view class="title" style="margin-bottom: 0;">{{group.label}}</view>
+        <view class="mini ghost" data-index="{{groupIndex}}" bindtap="downloadSubject">本科全下</view>
       </view>
-      <view class="row card" wx:for="{{group.items}}" wx:key="id">
+      <view class="mat-card" wx:for="{{group.items}}" wx:key="id">
+        <view class="fmt-box {{item.fmtCls}}">{{item.fmtText}}</view>
         <view class="grow">
           <view>{{item.title}}</view>
-          <view class="muted">{{item.gradeLabel}} · {{item.formatLabel}} <text class="price">{{item.owned ? '已兑换' : item.price + ' 钻'}}</text></view>
+          <view class="muted">
+            <text class="tag {{item.isPractice ? 'pra' : ''}}">{{item.formatLabel}}</text>
+            <text>{{item.gradeLabel}} · </text>
+            <text class="price">{{item.owned ? '已兑换' : (item.price ? item.price + ' 钻' : '免费')}}</text>
+          </view>
         </view>
         <view class="mini ghost" wx:if="{{!item.owned && !item.inCart}}" data-id="{{item.id}}" bindtap="addCart">加购</view>
-        <view class="mini" data-id="{{item.id}}" bindtap="download">{{item.isPractice ? '练习' : '下载'}}</view>
+        <view class="mini {{item.isPractice ? '' : 'blue'}}" data-id="{{item.id}}" bindtap="download">{{item.isPractice ? '闯关' : (item.owned ? '打开' : '领取')}}</view>
       </view>
     </view>
 
@@ -29,10 +55,15 @@
     <block wx:if="{{!sent}}">
       <view class="title">留下学校，有资料后通知您</view>
       <input class="input" placeholder="学校名称" value="{{schoolName}}" data-field="schoolName" bindinput="input" />
-      <input class="input" type="number" maxlength="11" placeholder="手机号" data-field="phone" bindinput="input" />
-      <view class="muted">手机号仅用于资料上线通知，详见<navigator class="price" url="/pages/legal/legal?type=privacy">《隐私政策》</navigator></view>
+      <input class="input" type="number" maxlength="11" placeholder="手机号" value="{{phone}}" data-field="phone" bindinput="input" />
+      <view class="muted">手机号仅用于资料上线通知，详见<navigator class="link" url="/pages/legal/legal?type=privacy">《隐私政策》</navigator></view>
       <button class="btn" bindtap="submitLead">提交</button>
     </block>
     <view class="empty" wx:else>已收到，感谢反馈</view>
+  </view>
+
+  <view class="cart-fab" wx:if="{{!lead}}" bindtap="openCart">
+    <view>书包</view>
+    <view class="cart-badge" wx:if="{{cartCount}}">{{cartCount}}</view>
   </view>
 </view>

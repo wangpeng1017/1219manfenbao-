@@ -3,7 +3,13 @@ const auth = require('../../utils/auth')
 const actions = require('../../utils/redeem')
 const config = require('../../config')
 
-// 按科目分组（保持接口返回顺序）
+const fmtMeta = (m) => {
+  if (m.isPractice) return { fmtCls: 'fmt-pra', fmtText: '练习' }
+  if (m.formatLabel === '音频') return { fmtCls: 'fmt-mp3', fmtText: '音频' }
+  if (m.formatLabel === 'Word') return { fmtCls: 'fmt-doc', fmtText: 'WORD' }
+  return { fmtCls: 'fmt-pdf', fmtText: 'PDF' }
+}
+
 const groupBySubject = (items) =>
   items.reduce((groups, item) => {
     const found = groups.find((g) => g.subject === item.subject)
@@ -14,38 +20,112 @@ const groupBySubject = (items) =>
   }, [])
 
 Page({
-  data: { loading: true, all: [], levels: [], levelId: '', groups: [], lead: false, schoolName: '', phone: '', sent: false },
-
-  onLoad(query) {
-    this.params = query
-    if (query.title) wx.setNavigationBarTitle({ title: decodeURIComponent(query.title) })
-    if (query.lead) this.setData({ lead: true, loading: false })
+  data: {
+    loading: true,
+    meta: null,
+    all: [],
+    levels: [],
+    levelId: '',
+    groups: [],
+    stage: '',
+    subject: '',
+    semesterId: '',
+    examTypeId: '',
+    knowledgePointId: '',
+    filterTitle: '',
+    cartCount: 0,
+    lead: false,
+    schoolName: '',
+    phone: '',
+    sent: false
   },
 
-  onShow() {
-    if (!this.data.lead) this.load()
+  onLoad(query) {
+    this.params = query || {}
+    if (this.params.title) wx.setNavigationBarTitle({ title: decodeURIComponent(this.params.title) })
+    if (this.params.lead) this.setData({ lead: true, loading: false })
+  },
+
+  async onShow() {
+    const app = getApp()
+    const incoming = app.globalData && app.globalData.libraryFilter
+    if (incoming) {
+      app.globalData.libraryFilter = null
+      this.params = incoming
+      if (incoming.lead) {
+        this.setData({ lead: true, loading: false, all: [], sent: false })
+        return
+      }
+      this.setData({
+        lead: false,
+        stage: incoming.stage || '',
+        subject: incoming.subject || '',
+        semesterId: incoming.semesterId || '',
+        examTypeId: incoming.examTypeId || '',
+        knowledgePointId: incoming.knowledgePointId || '',
+        filterTitle: incoming.title || ''
+      })
+    }
+    if (!this.data.lead) await this.load()
   },
 
   async load() {
-    const { schoolId, knowledgePointId, stage, subject, semesterId, examTypeId } = this.params
+    const p = this.params || {}
     try {
-      await auth.currentUser()
-      const rows = await api.get('/api/mp/materials', {
-        schoolId, knowledgePointId, stage, subject, semesterId, examTypeId
-      })
-      const all = config.practiceEnabled ? rows : rows.filter((m) => !m.isPractice)
-      const levels = all.reduce(
+      const [meta, user] = await Promise.all([this.data.meta || api.get('/api/mp/meta'), auth.currentUser()])
+      const guest = auth.getGuest()
+      const schoolId = p.schoolId || (user && user.schoolId) || (guest && guest.id) || ''
+      if (!schoolId) {
+        this.setData({ meta, loading: false, all: [], levels: [], groups: [] })
+        return
+      }
+      const query = {
+        schoolId,
+        knowledgePointId: this.data.knowledgePointId || p.knowledgePointId,
+        stage: this.data.stage || p.stage,
+        subject: this.data.subject || p.subject,
+        semesterId: this.data.semesterId || p.semesterId,
+        examTypeId: this.data.examTypeId || p.examTypeId
+      }
+      const [rows, cart] = await Promise.all([
+        api.get('/api/mp/materials', query),
+        user ? api.get('/api/mp/cart').catch(() => []) : Promise.resolve([])
+      ])
+      const visible = (config.practiceEnabled ? rows : rows.filter((m) => !m.isPractice)).map((m) =>
+        Object.assign({}, m, fmtMeta(m))
+      )
+      const levels = visible.reduce(
         (list, m) => (list.some((l) => l.id === m.levelId) ? list : list.concat({ id: m.levelId, name: m.levelName })),
         []
       )
       const levelId = levels.some((l) => l.id === this.data.levelId) ? this.data.levelId : (levels[0] || {}).id || ''
-      const guest = auth.getGuest()
-      this.setData({ loading: false, all, levels, schoolName: all.length || !guest ? '' : guest.name })
+      this.setData({
+        meta,
+        loading: false,
+        all: visible,
+        levels,
+        cartCount: cart.length,
+        schoolName: visible.length || !guest ? '' : guest.name
+      })
       this.show(levelId)
     } catch (error) {
       this.setData({ loading: false })
       api.toast(error)
     }
+  },
+
+  pickFilter(e) {
+    const { field, value } = e.currentTarget.dataset
+    const next = this.data[field] === value ? '' : value
+    this.params = {}
+    this.setData({ [field]: next, knowledgePointId: '', filterTitle: '' })
+    this.load()
+  },
+
+  clearFilter() {
+    this.params = {}
+    this.setData({ stage: '', subject: '', semesterId: '', examTypeId: '', knowledgePointId: '', filterTitle: '', lead: false })
+    this.load()
   },
 
   show(levelId) {
@@ -74,6 +154,10 @@ Page({
 
   async addCart(e) {
     if (await actions.addToCart(e.currentTarget.dataset.id)) this.load()
+  },
+
+  openCart() {
+    wx.navigateTo({ url: '/pages/cart/cart' })
   },
 
   input(e) {

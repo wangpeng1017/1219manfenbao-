@@ -1,27 +1,60 @@
 <view class="page">
   <block wx:if="{{user}}">
-    <view class="card">
-      <view class="title">{{user.phone}}</view>
-      <view class="muted">{{user.schoolName}} · {{user.gradeLabel}}</view>
+    <view class="card row">
+      <view class="fmt-box fmt-pra">家长</view>
+      <view class="grow">
+        <view class="title" style="margin-bottom: 4rpx;">{{user.phone}}</view>
+        <view class="muted">{{user.schoolName}} · {{user.gradeLabel}}</view>
+      </view>
     </view>
-    <navigator class="card row" url="/pages/diamonds/diamonds">
-      <view>我的钻石</view><view class="price">{{user.balance}} 钻 ›</view>
-    </navigator>
-    <navigator class="card row" url="/pages/downloads/downloads"><view>下载记录</view><view>›</view></navigator>
-    <navigator class="card row" url="/pages/invite/invite"><view>邀请家长得钻</view><view>›</view></navigator>
-    <view class="card row" bindtap="changeSchool"><view>修改学校</view><view>›</view></view>
-    <picker range="{{grades}}" range-key="label" bindchange="pickGrade">
-      <view class="card row"><view>修改年级</view><view>{{user.gradeLabel}} ›</view></view>
-    </picker>
   </block>
-  <view class="card" wx:else>
-    <view>注册即送 20 钻（30 天有效）</view>
-    <navigator url="/pages/register/register"><button class="btn">去注册 / 登录</button></navigator>
+  <view class="hero" wx:else>
+    <view class="hero-title">注册即领 20 钻学习礼包</view>
+    <view class="hero-sub">同步本校真题下载与学习进度，赠送钻 30 天内有效</view>
+    <navigator url="/pages/register/register"><button class="btn gold">去注册 / 登录</button></navigator>
   </view>
 
-  <navigator class="card row" wx:if="{{courseEnabled}}" url="/pages/course/course"><view>录播课</view><view>›</view></navigator>
-  <button class="btn ghost" open-type="contact">联系客服</button>
-  <view class="row">
+  <view class="stat-grid">
+    <navigator class="stat-card" url="{{user ? '/pages/diamonds/diamonds' : '/pages/register/register'}}">
+      <view class="muted">我的钻石</view>
+      <view class="stat-num gold">{{user ? user.balance : 0}}</view>
+      <view class="muted">明细与福利 ›</view>
+    </navigator>
+    <navigator class="stat-card" url="{{user ? '/pages/downloads/downloads' : '/pages/register/register'}}">
+      <view class="muted">我的书架</view>
+      <view class="stat-num blue">已兑</view>
+      <view class="muted">随时重看下载 ›</view>
+    </navigator>
+    <navigator class="stat-card" url="/pages/invite/invite">
+      <view class="muted">邀请家长</view>
+      <view class="stat-num green">+20 钻</view>
+      <view class="muted">双方得钻奖励 ›</view>
+    </navigator>
+    <navigator class="stat-card" wx:if="{{courseEnabled}}" url="/pages/course/course">
+      <view class="muted">精品录播课</view>
+      <view class="stat-num purple">名师</view>
+      <view class="muted">扫码联系获取 ›</view>
+    </navigator>
+    <navigator class="stat-card" wx:else url="/pages/cart/cart">
+      <view class="muted">待兑书包</view>
+      <view class="stat-num purple">清单</view>
+      <view class="muted">批量结算领取 ›</view>
+    </navigator>
+  </view>
+
+  <view class="card" wx:if="{{user}}">
+    <view class="row" style="padding: 12rpx 0; border-bottom: 2rpx solid #F0F0F0;" bindtap="changeSchool">
+      <view>修改学校</view><view class="muted">{{user.schoolName}} ›</view>
+    </view>
+    <picker range="{{grades}}" range-key="label" bindchange="pickGrade">
+      <view class="row" style="padding: 18rpx 0 6rpx;">
+        <view>修改年级</view><view class="link">{{user.gradeLabel}} ›</view>
+      </view>
+    </picker>
+  </view>
+
+  <button class="btn ghost" open-type="contact">联系教研客服</button>
+  <view class="row" style="justify-content: center; gap: 36rpx; margin-top: 28rpx;">
     <navigator class="muted" url="/pages/legal/legal?type=privacy">隐私政策</navigator>
     <navigator class="muted" url="/pages/legal/legal?type=agreement">用户协议</navigator>
   </view>

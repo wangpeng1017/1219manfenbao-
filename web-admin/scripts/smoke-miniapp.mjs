@@ -80,16 +80,17 @@ export async function miniappFlow(baseUrl) {
     assert.ok(condition(), label)
   }
 
-  // 游客：首页选学校、查资料包
+  // 游客：首页选学校、查资料包（4-Tab 架构：首页切资料库 Tab）
   const { home, materials, register, me, cart, queue, diamonds, downloads, legal, invite } = loaded
+  const practiceHub = loaded['practice-hub']
   await home.onShow()
   assert.equal(home.data.pickingSchool, true)
   await home.pickSchool(at({ index: 0 }))
+  assert.ok(home.data.featured.length >= 2, '首页应直接展示本校精选资料')
   home.pick(at({ field: 'stage', value: 'JUNIOR' }))
   home.searchPack()
-  const url = new URL(navigations.at(-1), 'http://x')
-  materials.onLoad(Object.fromEntries(url.searchParams))
-  await materials.load()
+  assert.equal(navigations.at(-1), '/pages/materials/materials')
+  await materials.onShow()
   assert.ok(materials.data.all.length >= 2, '游客应能浏览资料')
   const paperId = materials.data.all.find((m) => m.fileExt === 'pdf').id
   await materials.download(at({ id: paperId }))
@@ -133,12 +134,18 @@ export async function miniappFlow(baseUrl) {
   legal.onLoad({ type: 'agreement' })
   assert.ok(legal.data.sections.length > 3)
 
-  // 在线练习：默认关闭时不展示；开启后列表点“练习”直接进入 → 答题判分 → 重进保留进度 → 重做
+  // 在线练习：默认关闭时不展示；开启后练习 Tab 与列表均可进入 → 答题判分 → 重进保留进度 → 重做
   const { practice } = loaded
+  await practiceHub.onShow()
+  assert.equal(practiceHub.data.enabled, false, '免费版练习 Tab 应关闭')
+  assert.equal(practiceHub.data.items.length, 0)
   materials.onLoad({ schoolId: me.data.user.schoolId, stage: 'JUNIOR', subject: 'MATH' })
   await materials.load()
   assert.equal(materials.data.all.some((m) => m.isPractice), false, '免费版列表不应展示在线练习')
   config.practiceEnabled = true
+  await practiceHub.onShow()
+  assert.equal(practiceHub.data.enabled, true)
+  assert.ok(practiceHub.data.items.length >= 1, '开启后练习 Tab 应展示本校章节练习')
   await materials.load()
   const chapter = materials.data.all.find((m) => m.isPractice)
   await materials.download(at({ id: chapter.id }))

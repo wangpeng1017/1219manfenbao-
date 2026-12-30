@@ -1,9 +1,10 @@
 {
   "pages": [
     "pages/home/home",
-    "pages/cart/cart",
-    "pages/me/me",
     "pages/materials/materials",
+    "pages/practice-hub/practice-hub",
+    "pages/me/me",
+    "pages/cart/cart",
     "pages/register/register",
     "pages/diamonds/diamonds",
     "pages/downloads/downloads",
@@ -14,17 +15,20 @@
     "pages/legal/legal"
   ],
   "window": {
-    "navigationBarBackgroundColor": "#1677ff",
+    "navigationBarBackgroundColor": "#58CC02",
     "navigationBarTitleText": "知练集",
     "navigationBarTextStyle": "white",
-    "backgroundColor": "#f5f6f8"
+    "backgroundColor": "#F7F7F7"
   },
   "tabBar": {
-    "color": "#6b7280",
-    "selectedColor": "#1677ff",
+    "color": "#9CA3AF",
+    "selectedColor": "#58CC02",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "black",
     "list": [
       { "pagePath": "pages/home/home", "text": "首页" },
-      { "pagePath": "pages/cart/cart", "text": "购物车" },
+      { "pagePath": "pages/materials/materials", "text": "资料库" },
+      { "pagePath": "pages/practice-hub/practice-hub", "text": "练习" },
       { "pagePath": "pages/me/me", "text": "我的" }
     ]
   },

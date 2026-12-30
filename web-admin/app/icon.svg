@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#58CC02"/>
+      <stop offset="100%" stop-color="#46A302"/>
+    </linearGradient>
+    <linearGradient id="spark" x1="36" y1="10" x2="52" y2="26" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFE066"/>
+      <stop offset="100%" stop-color="#FFC800"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#bg)"/>
+  <path d="M14 23.5C14 21.8 15.3 20.5 17 20.5H26.5C29.5 20.5 32 22.4 32 25.2V45.5C32 43.8 29.8 42.5 26.8 42.5H17C15.3 42.5 14 41.2 14 39.5V23.5Z" fill="#FFFFFF" fill-opacity="0.98"/>
+  <path d="M50 23.5C50 21.8 48.7 20.5 47 20.5H37.5C34.5 20.5 32 22.4 32 25.2V45.5C32 43.8 34.2 42.5 37.2 42.5H47C48.7 42.5 50 41.2 50 39.5V23.5Z" fill="#E6F9D5"/>
+  <path d="M32 25V46" stroke="#46A302" stroke-width="2" stroke-linecap="round"/>
+  <path d="M37 31.5L40 34.5L46 28.5" stroke="#46A302" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M44 10L46 14.5L50.5 16.5L46 18.5L44 23L42 18.5L37.5 16.5L42 14.5L44 10Z" fill="url(#spark)"/>
+</svg>
