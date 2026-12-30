@@ -1,6 +1,7 @@
 // 章节练习：章总览 + 小节答题（点选项即判对错），作答记录存在本机
 const api = require('../../utils/request')
 const auth = require('../../utils/auth')
+const config = require('../../config')
 
 const LETTERS = ['A', 'B', 'C', 'D']
 
@@ -42,6 +43,10 @@ Page({
   data: { loading: true, subtitle: '', chapter: null, menu: false, index: -1, sections: [], framework: [], section: null },
 
   async onLoad(query) {
+    if (!config.practiceEnabled) {
+      this.setData({ loading: false })
+      return api.toast(new Error('暂未开放'))
+    }
     this.id = query.id
     this.answers = wx.getStorageSync(storeKey(this.id)) || {}
     try {

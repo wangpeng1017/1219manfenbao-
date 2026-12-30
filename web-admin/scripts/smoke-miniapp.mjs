@@ -47,6 +47,8 @@ export async function miniappFlow(baseUrl) {
   const config = require('./config.js')
   config.apiUrl = baseUrl
   assert.equal(config.purchaseEnabled, false, '发布配置应为免费版')
+  assert.equal(config.practiceEnabled, false, '发布配置应默认关闭在线练习')
+  assert.equal(config.courseEnabled, false, '发布配置应默认隐藏录播课')
 
   const load = (name) => {
     let definition
@@ -123,6 +125,7 @@ export async function miniappFlow(baseUrl) {
   await buyFirst()
   assert.equal(diamonds.data.account.balance, 70)
   await me.onShow()
+  assert.equal(me.data.courseEnabled, false, '免费版应隐藏录播课入口')
   await me.pickGrade({ detail: { value: 8 } })
   assert.equal(me.data.user.grade, 9)
   await invite.onShow()
@@ -130,9 +133,12 @@ export async function miniappFlow(baseUrl) {
   legal.onLoad({ type: 'agreement' })
   assert.ok(legal.data.sections.length > 3)
 
-  // 在线练习：列表点“练习”直接进入 → 答题判分 → 重进保留进度 → 重做
+  // 在线练习：默认关闭时不展示；开启后列表点“练习”直接进入 → 答题判分 → 重进保留进度 → 重做
   const { practice } = loaded
   materials.onLoad({ schoolId: me.data.user.schoolId, stage: 'JUNIOR', subject: 'MATH' })
+  await materials.load()
+  assert.equal(materials.data.all.some((m) => m.isPractice), false, '免费版列表不应展示在线练习')
+  config.practiceEnabled = true
   await materials.load()
   const chapter = materials.data.all.find((m) => m.isPractice)
   await materials.download(at({ id: chapter.id }))

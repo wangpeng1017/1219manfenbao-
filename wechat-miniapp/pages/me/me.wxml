@@ -19,7 +19,7 @@
     <navigator url="/pages/register/register"><button class="btn">去注册 / 登录</button></navigator>
   </view>
 
-  <navigator class="card row" url="/pages/course/course"><view>录播课</view><view>›</view></navigator>
+  <navigator class="card row" wx:if="{{courseEnabled}}" url="/pages/course/course"><view>录播课</view><view>›</view></navigator>
   <button class="btn ghost" open-type="contact">联系客服</button>
   <view class="row">
     <navigator class="muted" url="/pages/legal/legal?type=privacy">隐私政策</navigator>

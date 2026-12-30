@@ -16,6 +16,7 @@ const env = {
   JWT_SECRET: 'smoke-secret-only-0123456789abcdef',
   WX_MOCK: '1',
   PURCHASE_ENABLED: '1',
+  PRACTICE_ENABLED: '1',
   WX_PUSH_TOKEN: 'smoke-token',
   PUBLIC_BASE_URL: BASE,
   STORAGE_DIR: './storage/smoke',

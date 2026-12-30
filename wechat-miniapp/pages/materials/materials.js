@@ -1,6 +1,7 @@
 const api = require('../../utils/request')
 const auth = require('../../utils/auth')
 const actions = require('../../utils/redeem')
+const config = require('../../config')
 
 // 按科目分组（保持接口返回顺序）
 const groupBySubject = (items) =>
@@ -29,9 +30,10 @@ Page({
     const { schoolId, knowledgePointId, stage, subject, semesterId, examTypeId } = this.params
     try {
       await auth.currentUser()
-      const all = await api.get('/api/mp/materials', {
+      const rows = await api.get('/api/mp/materials', {
         schoolId, knowledgePointId, stage, subject, semesterId, examTypeId
       })
+      const all = config.practiceEnabled ? rows : rows.filter((m) => !m.isPractice)
       const levels = all.reduce(
         (list, m) => (list.some((l) => l.id === m.levelId) ? list : list.concat({ id: m.levelId, name: m.levelName })),
         []

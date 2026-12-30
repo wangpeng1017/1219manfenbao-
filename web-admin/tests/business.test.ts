@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { prisma } from '@/lib/db'
+import { PRACTICE_EXT } from '@/lib/catalog'
 import { getBalance, getExpiringSoon } from '@/lib/diamond'
+import { visibleMaterialWhere } from '@/lib/materials'
 import { createOrder, listPackages, reconcilePending, refundOrder, settlePaidOrder } from '@/lib/orders'
 import { redeem } from '@/lib/redeem'
 import { registerUser } from '@/lib/register'
@@ -110,6 +112,36 @@ describe('买钻开关', () => {
     expect(await prisma.order.count()).toBe(1)
     await settlePaidOrder(paid.outTradeNo)
     expect(await getBalance(prisma, user.id)).toBe(80)
+  })
+})
+
+describe('在线练习开关', () => {
+  afterEach(() => vi.unstubAllEnvs())
+
+  it('默认关闭：本校可见列表不包含练习资料，且不能兑换', async () => {
+    const user = await newUser()
+    const paper = await newMaterial(5)
+    const practice = await prisma.material.create({
+      data: {
+        title: '有理数',
+        schoolId,
+        onShelf: true,
+        grade: 8,
+        subject: 'MATH',
+        levelId,
+        fileKey: 'p.practice',
+        fileName: '有理数.practice',
+        fileExt: PRACTICE_EXT,
+        fileSize: 10,
+        price: 5,
+      },
+    })
+    expect(await prisma.material.findMany({ where: visibleMaterialWhere(schoolId) })).toHaveLength(2)
+
+    vi.stubEnv('PRACTICE_ENABLED', undefined)
+    const visible = await prisma.material.findMany({ where: visibleMaterialWhere(schoolId) })
+    expect(visible.map((m) => m.id)).toEqual([paper.id])
+    await expect(redeem(user.id, [practice.id])).rejects.toMatchObject({ status: 409 })
   })
 })
 

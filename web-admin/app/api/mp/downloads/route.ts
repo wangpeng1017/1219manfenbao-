@@ -1,5 +1,7 @@
 import { requireUser } from '@/lib/auth'
+import { PRACTICE_EXT } from '@/lib/catalog'
 import { prisma } from '@/lib/db'
+import { isPracticeEnabled } from '@/lib/env'
 import { handle } from '@/lib/http'
 import { materialInclude, toMaterialView } from '@/lib/materials'
 
@@ -7,7 +9,10 @@ import { materialInclude, toMaterialView } from '@/lib/materials'
 export const GET = handle(async (req) => {
   const user = await requireUser(req)
   const rows = await prisma.redemption.findMany({
-    where: { userId: user.id },
+    where: {
+      userId: user.id,
+      ...(isPracticeEnabled() ? {} : { material: { fileExt: { not: PRACTICE_EXT } } }),
+    },
     include: { material: { include: materialInclude } },
     orderBy: { createdAt: 'desc' },
   })

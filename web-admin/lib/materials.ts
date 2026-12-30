@@ -1,11 +1,13 @@
 /** 资料的可见性与展示结构唯一入口 */
 import type { Prisma } from '@prisma/client'
 import { PRACTICE_EXT, formatLabel, gradeLabel, subjectLabel } from './catalog'
+import { isPracticeEnabled } from './env'
 
-/** 用户仅可见本校已上架资料 */
+/** 用户仅可见本校已上架资料；免费版关闭在线练习时隐藏练习类型资料 */
 export const visibleMaterialWhere = (schoolId: string): Prisma.MaterialWhereInput => ({
   schoolId,
   onShelf: true,
+  ...(isPracticeEnabled() ? {} : { fileExt: { not: PRACTICE_EXT } }),
 })
 
 export const materialInclude = {

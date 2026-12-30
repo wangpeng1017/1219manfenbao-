@@ -1,10 +1,12 @@
 const api = require('../../utils/request')
 const auth = require('../../utils/auth')
+const config = require('../../config')
 
 Page({
-  data: { user: null, grades: [] },
+  data: { user: null, grades: [], courseEnabled: false },
 
   async onShow() {
+    this.setData({ courseEnabled: config.courseEnabled })
     try {
       const [user, meta] = await Promise.all([auth.currentUser(), api.get('/api/mp/meta')])
       this.setData({ user, grades: meta.grades })
