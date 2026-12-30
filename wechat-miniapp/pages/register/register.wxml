@@ -1,0 +1,37 @@
+<view class="page">
+  <view class="card">
+    <view class="title">选择学校</view>
+    <input class="input" placeholder="搜索学校名称" bindinput="searchSchool" />
+    <view class="tabs">
+      <view class="tab {{school.id === item.id ? 'on' : ''}}" wx:for="{{schools}}" wx:key="id" data-index="{{index}}" bindtap="pickSchool">{{item.name}}</view>
+    </view>
+    <view class="title">选择年级</view>
+    <picker range="{{grades}}" range-key="label" bindchange="pickGrade">
+      <view class="input row">{{gradeIndex < 0 ? '请选择' : grades[gradeIndex].label}}</view>
+    </picker>
+  </view>
+
+  <view class="mask" wx:if="{{popup}}">
+    <view class="dialog">
+      <view class="title">用户隐私保护提示</view>
+      <view>注册需要您的手机号、学校和年级。请阅读并同意以下内容；未成年人须由监护人同意。</view>
+      <view class="row">
+        <navigator class="price" url="/pages/legal/legal?type=privacy">《隐私政策》</navigator>
+        <navigator class="price" url="/pages/legal/legal?type=agreement">《用户协议》</navigator>
+      </view>
+      <button class="btn" open-type="agreePrivacyAuthorization" bindagreeprivacyauthorization="agree">同意</button>
+      <button class="btn ghost" bindtap="reject">不同意</button>
+    </view>
+  </view>
+
+  <checkbox-group bindchange="toggleAgree">
+    <label class="muted"><checkbox value="yes" checked="{{agreed}}" />我是监护人或已获监护人同意，并已阅读</label>
+  </checkbox-group>
+  <view class="row">
+    <navigator class="price" url="/pages/legal/legal?type=privacy">《隐私政策》</navigator>
+    <navigator class="price" url="/pages/legal/legal?type=agreement">《用户协议》</navigator>
+  </view>
+
+  <button wx:if="{{school && gradeIndex >= 0 && agreed}}" class="btn" open-type="getPhoneNumber|agreePrivacyAuthorization" bindgetphonenumber="onPhone">手机号一键注册</button>
+  <button wx:else class="btn" bindtap="hint">手机号一键注册</button>
+</view>

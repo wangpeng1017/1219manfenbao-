@@ -1,0 +1,10 @@
+<view class="page">
+  <view class="card row" wx:for="{{items}}" wx:key="id">
+    <view class="grow">
+      <view>{{item.title}}</view>
+      <view class="muted">{{item.gradeLabel}} · {{item.subjectLabel}} · {{item.formatLabel}}</view>
+    </view>
+    <view class="mini" data-index="{{index}}" bindtap="open">{{item.isPractice ? '练习' : '下载'}}</view>
+  </view>
+  <view class="empty" wx:if="{{items && !items.length}}">还没有兑换过资料</view>
+</view>

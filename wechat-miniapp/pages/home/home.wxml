@@ -1,0 +1,51 @@
+<view class="page" wx:if="{{meta}}">
+  <view class="card warn" wx:if="{{user.expiring}}">
+    有 {{user.expiring.amount}} 赠送钻即将过期，尽快使用
+  </view>
+
+  <view class="card" wx:if="{{pickingSchool}}">
+    <view class="title">选择学校</view>
+    <input class="input" placeholder="搜索学校名称" bindinput="searchSchool" />
+    <view class="card" wx:for="{{meta.schools}}" wx:key="id" data-index="{{index}}" bindtap="pickSchool">{{item.name}}</view>
+    <view class="empty" wx:if="{{!meta.schools.length}}">没有找到学校</view>
+    <navigator class="mini ghost" url="/pages/materials/materials?lead=1">我的学校不在列表里</navigator>
+    <view class="mini ghost" wx:if="{{school}}" bindtap="cancelPick">取消</view>
+  </view>
+
+  <block wx:else>
+    <view class="card row">
+      <view class="grow">{{school.name}}</view>
+      <view class="mini ghost" bindtap="changeSchool">切换</view>
+    </view>
+
+    <view class="card">
+      <view class="title">按知识点找资料</view>
+      <input class="input" placeholder="输入知识点，如：一元二次方程" value="{{keyword}}" bindinput="inputKeyword" />
+      <view class="tabs">
+        <view class="mini ghost" wx:for="{{matched}}" wx:key="id" data-id="{{item.id}}" data-name="{{item.name}}" bindtap="openKnowledge">{{item.name}}</view>
+      </view>
+      <view class="muted" wx:if="{{keyword && !matched.length}}">没有匹配的知识点</view>
+    </view>
+
+    <view class="card">
+      <view class="title">考试资料包</view>
+      <view class="muted">学段</view>
+      <view class="tabs">
+        <view class="tab {{stage === item.value ? 'on' : ''}}" wx:for="{{meta.stages}}" wx:key="value" data-field="stage" data-value="{{item.value}}" bindtap="pick">{{item.label}}</view>
+      </view>
+      <view class="muted">科目（不选为全科）</view>
+      <view class="tabs">
+        <view class="tab {{subject === item.value ? 'on' : ''}}" wx:for="{{meta.subjects}}" wx:key="value" data-field="subject" data-value="{{item.value}}" bindtap="pick">{{item.label}}</view>
+      </view>
+      <view class="muted">学期</view>
+      <view class="tabs">
+        <view class="tab {{semesterId === item.id ? 'on' : ''}}" wx:for="{{meta.semesters}}" wx:key="id" data-field="semesterId" data-value="{{item.id}}" bindtap="pick">{{item.name}}</view>
+      </view>
+      <view class="muted">考试类型</view>
+      <view class="tabs">
+        <view class="tab {{examTypeId === item.id ? 'on' : ''}}" wx:for="{{meta.examTypes}}" wx:key="id" data-field="examTypeId" data-value="{{item.id}}" bindtap="pick">{{item.name}}</view>
+      </view>
+      <button class="btn" bindtap="searchPack">查看资料包</button>
+    </view>
+  </block>
+</view>

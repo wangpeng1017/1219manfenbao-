@@ -1,0 +1,15 @@
+<view class="page">
+  <view class="card row" wx:for="{{list}}" wx:key="id">
+    <view class="grow">
+      <view>{{item.title}}</view>
+      <view class="muted">{{item.status}}</view>
+    </view>
+    <view class="mini ghost" wx:if="{{item.ready}}" data-index="{{index}}" bindtap="share">转发</view>
+    <view class="mini" data-index="{{index}}" bindtap="tapOpen">{{item.practice ? '练习' : item.audio ? '播放' : '打开'}}</view>
+  </view>
+  <view class="muted">文档打开后，可从右上角菜单保存到手机或转发到聊天。</view>
+
+  <view class="bar" wx:if="{{next < list.length}}">
+    <button class="btn" disabled="{{busy}}" bindtap="openNext">下一个（{{next}}/{{list.length}}）</button>
+  </view>
+</view>

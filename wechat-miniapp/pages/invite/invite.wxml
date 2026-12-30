@@ -1,0 +1,8 @@
+<view class="page">
+  <view class="card">
+    <view class="title">邀请同年级家长</view>
+    <view>好友通过您的分享注册，并完成首次下载后，您得 20 钻（30 天有效），次数不限。</view>
+    <button wx:if="{{user}}" class="btn" open-type="share">分享给家长</button>
+    <navigator wx:else url="/pages/register/register"><button class="btn">注册后邀请</button></navigator>
+  </view>
+</view>

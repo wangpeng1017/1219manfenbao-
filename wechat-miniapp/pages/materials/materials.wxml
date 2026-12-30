@@ -1,0 +1,38 @@
+<view class="page" wx:if="{{!loading}}">
+  <block wx:if="{{all.length}}">
+    <view class="tabs">
+      <view class="tab {{levelId === item.id ? 'on' : ''}}" wx:for="{{levels}}" wx:key="id" data-id="{{item.id}}" bindtap="pickLevel">{{item.name}}</view>
+    </view>
+
+    <view class="card" wx:for="{{groups}}" wx:key="subject" wx:for-item="group" wx:for-index="groupIndex">
+      <view class="row">
+        <view class="title">{{group.label}}</view>
+        <view class="mini ghost" data-index="{{groupIndex}}" bindtap="downloadSubject">本科全部下载</view>
+      </view>
+      <view class="row card" wx:for="{{group.items}}" wx:key="id">
+        <view class="grow">
+          <view>{{item.title}}</view>
+          <view class="muted">{{item.gradeLabel}} · {{item.formatLabel}} <text class="price">{{item.owned ? '已兑换' : item.price + ' 钻'}}</text></view>
+        </view>
+        <view class="mini ghost" wx:if="{{!item.owned && !item.inCart}}" data-id="{{item.id}}" bindtap="addCart">加购</view>
+        <view class="mini" data-id="{{item.id}}" bindtap="download">{{item.isPractice ? '练习' : '下载'}}</view>
+      </view>
+    </view>
+
+    <view class="bar">
+      <button class="btn" bindtap="downloadAll">全科下载本级别</button>
+    </view>
+  </block>
+
+  <view class="card" wx:else>
+    <view class="empty" wx:if="{{!lead}}">所选学校暂时还没有这类资料</view>
+    <block wx:if="{{!sent}}">
+      <view class="title">留下学校，有资料后通知您</view>
+      <input class="input" placeholder="学校名称" value="{{schoolName}}" data-field="schoolName" bindinput="input" />
+      <input class="input" type="number" maxlength="11" placeholder="手机号" data-field="phone" bindinput="input" />
+      <view class="muted">手机号仅用于资料上线通知，详见<navigator class="price" url="/pages/legal/legal?type=privacy">《隐私政策》</navigator></view>
+      <button class="btn" bindtap="submitLead">提交</button>
+    </block>
+    <view class="empty" wx:else>已收到，感谢反馈</view>
+  </view>
+</view>

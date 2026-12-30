@@ -1,0 +1,92 @@
+<view class="page" wx:if="{{chapter}}">
+  <view class="head card row">
+    <view class="menu-btn" bindtap="toggleMenu">☰ 目录</view>
+    <view class="grow">
+      <view class="title">{{section ? section.no + ' ' + section.title : chapter.title + ' · 章总览'}}</view>
+      <view class="muted">{{subtitle}}</view>
+    </view>
+  </view>
+
+  <block wx:if="{{!section}}">
+    <view class="card goal">
+      <view class="price">总目标</view>
+      <view class="goal-text">{{chapter.goal}}</view>
+      <view class="stats">
+        <view class="stat"><view class="num">≥{{chapter.passRate}}%</view><view class="muted">综合正确率</view></view>
+        <view class="stat" wx:if="{{chapter.abilityCount}}"><view class="num">{{chapter.abilityCount}}</view><view class="muted">能力维度</view></view>
+        <view class="stat"><view class="num">{{chapter.sectionCount}}</view><view class="muted">知识小节</view></view>
+      </view>
+    </view>
+
+    <block wx:if="{{framework.length}}">
+      <view class="title">知识框架</view>
+      <view class="muted">蓝色知识点可点击进入小节</view>
+      <view class="card" wx:for="{{framework}}" wx:key="branch" wx:for-item="group">
+        <view class="title">{{group.branch}}</view>
+        <view class="node {{item.target >= 0 ? 'ready' : ''}}" wx:for="{{group.nodes}}" wx:key="name" data-index="{{item.target}}" bindtap="{{item.target >= 0 ? 'go' : ''}}">
+          <text class="node-name">{{item.name}}</text>
+          <text class="muted">{{item.note}}</text>
+        </view>
+      </view>
+    </block>
+
+    <view class="title">小节</view>
+    <view class="card row {{item.ready ? '' : 'off'}}" wx:for="{{sections}}" wx:key="no" data-index="{{index}}" bindtap="go">
+      <view class="grow">
+        <view>{{item.no}} {{item.title}}</view>
+        <view class="muted">{{item.tag}}</view>
+      </view>
+      <view class="muted">{{item.status}}</view>
+    </view>
+  </block>
+
+  <block wx:else>
+    <view class="back price" data-index="-1" bindtap="go">‹ 返回章总览</view>
+    <view class="card goal">
+      <view class="price">本节目标</view>
+      <view class="goal-text">{{section.goal}}</view>
+      <view class="muted">掌握标准：正确率 ≥{{section.passRate}}% 方可进入下一节</view>
+      <view class="progress"><view class="progress-in {{section.passed ? 'ok' : ''}}" style="width: {{section.rate}}%"></view></view>
+      <view class="row muted">
+        <text>{{section.status}}</text>
+        <text>已做 {{section.done}} / {{section.questions.length}} 题</text>
+      </view>
+    </view>
+
+    <view class="card" wx:if="{{section.basis || section.mix}}">
+      <view class="price">选题依据</view>
+      <view>{{section.basis}}</view>
+      <view class="muted" wx:if="{{section.mix}}">题型配比 {{section.mix}}</view>
+    </view>
+
+    <view class="card" wx:for="{{section.questions}}" wx:key="no" wx:for-item="question">
+      <view class="row">
+        <view><text class="price">{{question.no}}</text> <text class="muted">{{question.type}}</text></view>
+        <view class="stars">{{question.difficulty}}</view>
+      </view>
+      <view class="stem">{{question.stem}}</view>
+      <view class="muted">
+        <text wx:if="{{question.source}}">题源 {{question.source}}　</text>
+        <text wx:if="{{question.score}}">分值 {{question.score}} 分</text>
+      </view>
+      <view class="option {{item.state}}" wx:for="{{question.options}}" wx:key="letter" wx:for-index="optionIndex" data-no="{{question.no}}" data-option="{{optionIndex}}" bindtap="answer">
+        <text class="letter">{{item.letter}}</text>
+        <text class="grow">{{item.text}}</text>
+      </view>
+      <view class="result {{question.correct ? 'right' : 'wrong'}}" wx:if="{{question.answered}}">{{question.correct ? '✓ 答对了' : '✗ 答错了，正确答案已标绿'}}</view>
+    </view>
+
+    <button class="btn ghost" wx:if="{{section.done}}" bindtap="retry">本节重做</button>
+  </block>
+
+  <view class="drawer-mask" wx:if="{{menu}}" bindtap="toggleMenu"></view>
+  <scroll-view class="drawer" scroll-y wx:if="{{menu}}">
+    <view class="title">目录</view>
+    <view class="entry {{index === -1 ? 'on' : ''}}" data-index="-1" bindtap="go">章总览</view>
+    <view class="entry {{index === position ? 'on' : ''}} {{item.ready ? '' : 'off'}}" wx:for="{{sections}}" wx:key="no" wx:for-index="position" data-index="{{position}}" bindtap="go">
+      <view>{{item.no}} {{item.title}}</view>
+      <view class="muted">{{item.status}}</view>
+    </view>
+  </scroll-view>
+</view>
+<view class="empty" wx:elif="{{!loading}}">内容打不开，请返回重试</view>

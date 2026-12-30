@@ -1,0 +1,6 @@
+<view class="page">
+  <view class="card" wx:for="{{sections}}" wx:key="h">
+    <view class="title">{{item.h}}</view>
+    <view>{{item.p}}</view>
+  </view>
+</view>

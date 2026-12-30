@@ -1,0 +1,28 @@
+.head { position: sticky; top: 0; z-index: 2; }
+.menu-btn { padding: 8rpx 20rpx; border-radius: 12rpx; background: #eef4ff; color: #1677ff; font-size: 26rpx; }
+.goal { background: #eaf2ff; }
+.goal-text { font-weight: 600; margin: 12rpx 0; line-height: 1.6; }
+.stats { display: flex; gap: 16rpx; margin-top: 16rpx; }
+.stat { flex: 1; background: #fff; border-radius: 12rpx; padding: 16rpx 0; text-align: center; }
+.num { color: #1677ff; font-size: 36rpx; font-weight: 700; }
+.node { display: flex; gap: 16rpx; align-items: baseline; padding: 14rpx 0; border-top: 1rpx solid #f0f1f3; }
+.node-name { flex-shrink: 0; min-width: 160rpx; color: #9ca3af; }
+.node.ready .node-name { color: #1677ff; font-weight: 600; }
+.off { opacity: .45; }
+.back { margin-bottom: 16rpx; }
+.progress { height: 12rpx; border-radius: 6rpx; background: #dbe3f0; margin: 16rpx 0 8rpx; overflow: hidden; }
+.progress-in { height: 100%; background: #f59e0b; }
+.progress-in.ok { background: #16a34a; }
+.stars { color: #f5b301; }
+.stem { margin: 16rpx 0 8rpx; line-height: 1.6; }
+.option { display: flex; gap: 20rpx; border: 1rpx solid #e5e7eb; border-radius: 12rpx; padding: 20rpx 24rpx; margin-top: 16rpx; }
+.letter { font-weight: 600; color: #6b7280; }
+.option.right { border-color: #16a34a; background: #e9f8ef; }
+.option.wrong { border-color: #dc2626; background: #fdecec; }
+.result { margin-top: 16rpx; padding: 16rpx 24rpx; border-radius: 12rpx; }
+.result.right { background: #e9f8ef; color: #15803d; }
+.result.wrong { background: #fdecec; color: #b91c1c; }
+.drawer-mask { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,.4); z-index: 10; }
+.drawer { position: fixed; top: 0; left: 0; bottom: 0; width: 520rpx; background: #fff; padding: 32rpx 24rpx; box-sizing: border-box; z-index: 11; }
+.entry { padding: 20rpx; border-radius: 12rpx; }
+.entry.on { background: #eef4ff; color: #1677ff; font-weight: 600; }
